@@ -1,0 +1,13 @@
+MIAM MIAM - prototype V1
+
+Fichiers : index.html, manifest.json, sw.js
+
+Pour tester : ouvrez index.html dans un navigateur. Les recettes et la liste de courses sont sauvegardées dans le stockage local du navigateur.
+
+Pour installer comme PWA sur iPhone : il faut publier ces fichiers sur une adresse HTTPS (par exemple GitHub Pages), ouvrir cette adresse dans Safari, puis Partager > Sur l'écran d'accueil.
+
+Limites actuelles :
+- L'import social est préparé par champ de lien, mais l'extraction automatique des vidéos/recettes n'est pas encore implémentée.
+- Les calories et macros sont saisies manuellement. Elles ne sont pas calculées automatiquement.
+- Le stockage est local à ce navigateur/appareil. Exportez régulièrement vos données.
+- Le partage natif iOS entrant nécessite une intégration spécifique et une PWA hébergée; le simple fichier local ne peut pas recevoir directement les liens partagés.
