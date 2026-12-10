@@ -1,2 +1,2 @@
 # Miam-miam
-Application pour les recettes 
+Application de recettes 
