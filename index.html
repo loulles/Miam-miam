@@ -13,7 +13,7 @@ header{padding:18px 20px 10px;display:flex;align-items:center;justify-content:sp
 .panel{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:15px;box-shadow:var(--shadow);margin:12px 0}.field{width:100%;padding:12px 13px;border:1px solid var(--line);border-radius:12px;background:#fffefa;font:inherit;font-size:14px;margin:5px 0 12px;color:var(--deep)}label{font-size:12px;font-weight:750;display:block}.row{display:flex;gap:9px}.row>*{flex:1;min-width:0}.hidden{display:none!important}
 .tabs{position:fixed;bottom:0;left:0;right:0;background:#fffef9ed;backdrop-filter:blur(15px);border-top:1px solid var(--line);display:flex;justify-content:center;padding:9px 5px calc(9px + env(safe-area-inset-bottom));z-index:5}.tabbar{display:flex;width:min(780px,100%);justify-content:space-around}.tab{border:0;background:none;color:#929383;font-size:10px;font-weight:750;display:grid;gap:3px;justify-items:center;min-width:57px}.tab b{font-size:20px;font-weight:500}.tab.active{color:var(--olive)}
 .listitem{display:flex;gap:10px;align-items:center;padding:11px 2px;border-bottom:1px solid var(--line);font-size:14px}.listitem input,.step input{accent-color:var(--olive);width:18px;height:18px}.nutrition{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:12px 0}.nut{background:#eff0e5;border-radius:12px;text-align:center;padding:10px 4px}.nut strong{display:block;font-size:16px}.nut small{color:var(--muted);font-size:10px}.empty{text-align:center;padding:28px 12px;color:var(--muted);font-size:13px}.back{border:0;background:none;padding:7px 0;color:var(--muted);font-weight:750}.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:var(--deep);color:white;padding:11px 16px;border-radius:30px;font-size:12px;z-index:10;display:none;max-width:90vw}ul,ol{padding-left:20px;font-size:14px;line-height:1.75}.step{padding:9px 0;border-bottom:1px solid var(--line)}.note{background:#f0f1e7;border-radius:12px;padding:11px;font-size:12px;color:#596044;line-height:1.5}a{color:var(--olive);font-weight:700}
-@media(min-width:650px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.hero{min-height:185px}.hero h1{font-size:31px}}
+a{color:var(--olive);font-weight:700}.recipe-video{display:block;width:100%;max-height:420px;border-radius:14px;background:#171914;margin:8px 0}.video-tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 </style></head><body>
 <header><div><div class="brand"><svg class="berry" viewBox="0 0 24 28" aria-label="Fraise verte"><path d="M12 5C5 5 1 9 2 15c1 6 8 11 10 12 2-1 9-6 10-12 1-6-3-10-10-10Z" fill="#68734b"/><path d="M12 6C8 1 5 2 4 3c3 0 5 2 6 4M12 6c1-5 5-6 7-5-3 1-4 3-5 6" fill="#87916a" stroke="#68734b" stroke-width="1"/><g fill="#f6f4e9"><ellipse cx="7" cy="12" rx=".8" ry="1.2"/><ellipse cx="13" cy="10" rx=".8" ry="1.2"/><ellipse cx="17" cy="15" rx=".8" ry="1.2"/><ellipse cx="9" cy="19" rx=".8" ry="1.2"/><ellipse cx="14" cy="22" rx=".8" ry="1.2"/></g></svg> miam<span> miam</span></div><div class="sub">Ton carnet gourmand, à ta sauce.</div></div><div class="avatar">🥦</div></header>
 <main class="wrap">
@@ -49,7 +49,64 @@ const VIDEO_DB='miammiam_media_v1',VIDEO_STORE='recipeVideos';let activeVideoUrl
 function openVideoDB(){return new Promise((resolve,reject)=>{if(!('indexedDB'in window)){reject(new Error('IndexedDB indisponible'));return}let req=indexedDB.open(VIDEO_DB,1);req.onupgradeneeded=()=>{let db=req.result;if(!db.objectStoreNames.contains(VIDEO_STORE))db.createObjectStore(VIDEO_STORE,{keyPath:'recipeId'})};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
 async function getRecipeVideo(id){let db=await openVideoDB();return new Promise((resolve,reject)=>{let tx=db.transaction(VIDEO_STORE,'readonly'),req=tx.objectStore(VIDEO_STORE).get(id);req.onsuccess=()=>resolve(req.result||null);req.onerror=()=>reject(req.error);tx.oncomplete=()=>db.close()})}
 async function renderRecipeVideo(id){let holder=document.getElementById('recipeVideoPlayer'),remove=document.getElementById('removeRecipeVideoBtn');if(!holder)return;holder.innerHTML='<p class="muted">Recherche de la vidéo…</p>';try{let item=await getRecipeVideo(id);if(activeVideoUrl){URL.revokeObjectURL(activeVideoUrl);activeVideoUrl=null}if(item){activeVideoUrl=URL.createObjectURL(item.blob);holder.innerHTML=`<video class="recipe-video" controls playsinline preload="metadata" src="${activeVideoUrl}"></video>`;if(remove)remove.classList.remove('hidden')}else{holder.innerHTML='<p class="muted">Aucune vidéo ajoutée pour cette recette.</p>';if(remove)remove.classList.add('hidden')}}catch(e){holder.innerHTML='<p class="muted">Le stockage vidéo n’est pas disponible sur ce navigateur.</p>'}}
-async function handleRecipeVideo(id,event){let file=event.target.files&&event.target.files[0];if(!file)return;if(!file.type.startsWith('video/')){toast('Choisis un fichier vidéo.');event.target.value='';return}if(file.size>150*1024*1024){toast('Vidéo trop volumineuse. Essaie une vidéo de moins de 150 Mo.');event.target.value='';return}try{let db=await openVideoDB();await new Promise((resolve,reject)=>{let tx=db.transaction(VIDEO_STORE,'readwrite');tx.objectStore(VIDEO_STORE).put({recipeId:id,blob:file,name:file.name,type:file.type,updatedAt:Date.now()});tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error)});db.close();await renderRecipeVideo(id);toast('Vidéo enregistrée avec cette recette !')}catch(e){toast('Enregistrement impossible. La vidéo est peut-être trop volumineuse.')}event.target.value=''}
+async function handleRecipeVideo(id,event){
+let file=event.target.files&&event.target.files[0];
+if(!file)return;
+if(!file.type.startsWith('video/')){
+toast('Choisis un fichier vidéo.');
+event.target.value='';
+return;
+}
+const maxVideoSize=300*1024*1024;
+if(file.size>maxVideoSize){
+toast('Vidéo trop volumineuse. La limite est de 300 Mo.');
+event.target.value='';
+return;
+}
+try{
+if(navigator.storage&&navigator.storage.persist){
+try{await navigator.storage.persist()}catch(e){}
+}
+let db=await openVideoDB();
+let old=await new Promise((resolve,reject)=>{
+let tx=db.transaction(VIDEO_STORE,'readonly');
+let req=tx.objectStore(VIDEO_STORE).get(id);
+req.onsuccess=()=>resolve(req.result||null);
+req.onerror=()=>reject(req.error);
+});
+if(navigator.storage&&navigator.storage.estimate){
+let estimate=await navigator.storage.estimate();
+if(Number.isFinite(estimate.quota)&&Number.isFinite(estimate.usage)){
+let available=Math.max(0,estimate.quota-estimate.usage)+(old&&old.blob?old.blob.size:0);
+if(file.size>available){
+db.close();
+toast('Espace de stockage insuffisant sur cet iPhone. Libère de la place ou réduis la vidéo.');
+event.target.value='';
+return;
+}
+}
+}
+await new Promise((resolve,reject)=>{
+let tx=db.transaction(VIDEO_STORE,'readwrite');
+tx.objectStore(VIDEO_STORE).put({
+recipeId:id,
+blob:file,
+name:file.name,
+type:file.type,
+updatedAt:Date.now()
+});
+tx.oncomplete=resolve;
+tx.onerror=()=>reject(tx.error);
+tx.onabort=()=>reject(tx.error);
+});
+db.close();
+await renderRecipeVideo(id);
+toast('Vidéo enregistrée avec cette recette !');
+}catch(e){
+toast('Enregistrement impossible : stockage Safari insuffisant ou vidéo trop lourde.');
+}
+event.target.value='';
+}
 async function removeRecipeVideo(id){if(!confirm('Supprimer la vidéo de cette recette ?'))return;try{let db=await openVideoDB();await new Promise((resolve,reject)=>{let tx=db.transaction(VIDEO_STORE,'readwrite');tx.objectStore(VIDEO_STORE).delete(id);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)});db.close();await renderRecipeVideo(id);toast('Vidéo supprimée.')}catch(e){toast('Impossible de supprimer la vidéo.')}}
 async function deleteStoredRecipeVideo(id){try{let db=await openVideoDB();await new Promise((resolve,reject)=>{let tx=db.transaction(VIDEO_STORE,'readwrite');tx.objectStore(VIDEO_STORE).delete(id);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)});db.close()}catch(e){}}
 
