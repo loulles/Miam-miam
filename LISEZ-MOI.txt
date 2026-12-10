@@ -1,13 +1,18 @@
-MIAM MIAM - prototype V1
+MIAM MIAM V2
 
-Fichiers : index.html, manifest.json, sw.js
+MISE A JOUR GITHUB PAGES
+1. Décompresse cette archive.
+2. Dans le dépôt GitHub Miam-miam, remplace index.html, manifest.json et sw.js par les trois fichiers du dossier.
+3. Conserve les autres fichiers du dépôt.
+4. Attends la fin du déploiement GitHub Pages puis recharge l'application.
 
-Pour tester : ouvrez index.html dans un navigateur. Les recettes et la liste de courses sont sauvegardées dans le stockage local du navigateur.
+FONCTIONS
+- Thème vert olive et crème, brocoli à la place de l'avocat.
+- Recettes, recherche, catégories, temps et portions.
+- Nutrition par portion, avec indication si les valeurs sont estimées ou issues de la publication.
+- Quantités ajustables, liste de courses et mode cuisine.
+- Import d'une recette au format JSON préparé avec ChatGPT, sans clé API.
+- Copie personnelle d'une recette, édition, export et restauration JSON.
 
-Pour installer comme PWA sur iPhone : il faut publier ces fichiers sur une adresse HTTPS (par exemple GitHub Pages), ouvrir cette adresse dans Safari, puis Partager > Sur l'écran d'accueil.
-
-Limites actuelles :
-- L'import social est préparé par champ de lien, mais l'extraction automatique des vidéos/recettes n'est pas encore implémentée.
-- Les calories et macros sont saisies manuellement. Elles ne sont pas calculées automatiquement.
-- Le stockage est local à ce navigateur/appareil. Exportez régulièrement vos données.
-- Le partage natif iOS entrant nécessite une intégration spécifique et une PWA hébergée; le simple fichier local ne peut pas recevoir directement les liens partagés.
+IMPORTANT
+Les données sont stockées localement sur l'appareil. Exporte régulièrement une sauvegarde. Les liens Instagram/TikTok ne sont pas toujours lisibles automatiquement. L'import assisté par ChatGPT ne nécessite pas d'API payante.
