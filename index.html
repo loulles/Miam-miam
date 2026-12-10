@@ -14,7 +14,33 @@ header{padding:18px 20px 10px;display:flex;align-items:center;justify-content:sp
 .tabs{position:fixed;bottom:0;left:0;right:0;background:#fffef9ed;backdrop-filter:blur(15px);border-top:1px solid var(--line);display:flex;justify-content:center;padding:9px 5px calc(9px + env(safe-area-inset-bottom));z-index:5}.tabbar{display:flex;width:min(780px,100%);justify-content:space-around}.tab{border:0;background:none;color:#929383;font-size:10px;font-weight:750;display:grid;gap:3px;justify-items:center;min-width:57px}.tab b{font-size:20px;font-weight:500}.tab.active{color:var(--olive)}
 .listitem{display:flex;gap:10px;align-items:center;padding:11px 2px;border-bottom:1px solid var(--line);font-size:14px}.listitem input,.step input{accent-color:var(--olive);width:18px;height:18px}.nutrition{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:12px 0}.nut{background:#eff0e5;border-radius:12px;text-align:center;padding:10px 4px}.nut strong{display:block;font-size:16px}.nut small{color:var(--muted);font-size:10px}.empty{text-align:center;padding:28px 12px;color:var(--muted);font-size:13px}.back{border:0;background:none;padding:7px 0;color:var(--muted);font-weight:750}.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:var(--deep);color:white;padding:11px 16px;border-radius:30px;font-size:12px;z-index:10;display:none;max-width:90vw}ul,ol{padding-left:20px;font-size:14px;line-height:1.75}.step{padding:9px 0;border-bottom:1px solid var(--line)}.note{background:#f0f1e7;border-radius:12px;padding:11px;font-size:12px;color:#596044;line-height:1.5}a{color:var(--olive);font-weight:700}
 @media(min-width:650px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.hero{min-height:185px}.hero h1{font-size:31px}}
-</style></head><body>
+.recipe-video{
+display:block;
+width:100%;
+height:auto;
+max-height:min(42vh,300px);
+aspect-ratio:16/9;
+object-fit:contain;
+background:#171717;
+border-radius:14px;
+margin:0 auto;
+}
+.video-tools{
+display:flex;
+flex-wrap:wrap;
+gap:8px;
+margin-top:12px;
+}
+#recipeVideoPlayer{
+width:100%;
+max-width:560px;
+margin:0 auto;
+overflow:hidden;
+border-radius:14px;
+}
+#recipeVideoArea{
+overflow:hidden;
+}</style></head><body>
 <header><div><div class="brand"><svg class="berry" viewBox="0 0 24 28" aria-label="Fraise verte"><path d="M12 5C5 5 1 9 2 15c1 6 8 11 10 12 2-1 9-6 10-12 1-6-3-10-10-10Z" fill="#68734b"/><path d="M12 6C8 1 5 2 4 3c3 0 5 2 6 4M12 6c1-5 5-6 7-5-3 1-4 3-5 6" fill="#87916a" stroke="#68734b" stroke-width="1"/><g fill="#f6f4e9"><ellipse cx="7" cy="12" rx=".8" ry="1.2"/><ellipse cx="13" cy="10" rx=".8" ry="1.2"/><ellipse cx="17" cy="15" rx=".8" ry="1.2"/><ellipse cx="9" cy="19" rx=".8" ry="1.2"/><ellipse cx="14" cy="22" rx=".8" ry="1.2"/></g></svg> miam<span> miam</span></div><div class="sub">Ton carnet gourmand, à ta sauce.</div></div><div class="avatar">🥦</div></header>
 <main class="wrap">
 <section id="home"><div class="hero"><div class="eyebrow">Bienvenue dans ta cuisine</div><h1>Qu'est-ce qu'on mange aujourd'hui ?</h1><p>Tes trouvailles des réseaux, rangées au même endroit et prêtes à cuisiner.</p><div class="food">🥦</div></div>
@@ -79,7 +105,29 @@ function importBackup(e){let f=e.target.files[0];if(!f)return;let rd=new FileRea
 function copyPrompt(){let p=`Tu es mon assistant pour Miam Miam. À partir du lien, de la légende ou des infos collées, prépare une recette. N'invente pas les étapes ou quantités manquantes. Conserve les macros données par l'auteur et indique « Indiquées dans la publication ». Si tu les estimes à partir des ingrédients, indique « Estimées ». Les macros sont par portion. Réponds uniquement avec un JSON valide : {"name":"Nom","url":"URL ou vide","category":"Repas gourmands","servings":4,"prep":"15 min","cook":"20 min","ingredients":["..."],"steps":["..."],"nutrition":{"kcal":500,"protein":35,"carbs":50,"fat":15,"source":"Estimées"}}. Catégories : Repas sains, Repas gourmands, Desserts sains, Desserts gourmands, Cocktails, Petit-déjeuner, Autres. Choisis une seule catégorie. Si une info manque, chaîne vide ou 0. Voici le contenu :`;if(navigator.clipboard?.writeText)navigator.clipboard.writeText(p).then(()=>toast('Prompt copié !')).catch(()=>prompt('Copie ce prompt :',p));else prompt('Copie ce prompt :',p)}
 function importRecipe(){try{let raw=v('importText').trim().replace(/^```(?:json)?/i,'').replace(/```$/,'').trim(),d=JSON.parse(raw),n=d.nutrition||{};recipes.unshift({id:Date.now(),name:d.name||'Recette importée',url:d.url||'',cat:normalizeCategory(d.category),serv:Math.max(1,+d.servings||2),prep:d.prep||'',cook:d.cook||'',ingredients:Array.isArray(d.ingredients)?d.ingredients:[],steps:Array.isArray(d.steps)?d.steps:[],kcal:+n.kcal||0,protein:+n.protein||0,carb:+n.carbs||0,fat:+n.fat||0,nutSource:n.source||'Non renseignée',version:'original'});persist();document.getElementById('importText').value='';show('library');toast('Recette importée !')}catch(e){toast('Format non reconnu. Utilise le prompt d’import puis recolle le JSON.')}}
 function makePersonal(id){let r=recipes.find(x=>x.id===id),c=JSON.parse(JSON.stringify(r));c.id=Date.now();c.name=r.name+' (ma version)';c.version='perso';recipes.unshift(c);persist();detail(c.id);toast('Copie personnelle créée')}
-function editRecipe(id){let r=recipes.find(x=>x.id===id),n=prompt('Nom de la recette',r.name);if(n===null)return;r.name=n;let i=prompt('Ingrédients, un par ligne',r.ingredients.join('\n'));if(i!==null)r.ingredients=i.split('\n').filter(Boolean);let s=prompt('Étapes, une par ligne',r.steps.join('\n'));if(s!==null)r.steps=s.split('\n').filter(Boolean);persist();detail(id)}
+function editRecipe(id){
+let r=recipes.find(x=>x.id===id);
+if(!r)return;
+let n=prompt('Nom de la recette',r.name);
+if(n===null)return;
+let current=normalizeCategory(r.cat);
+let choices=CATEGORIES.map((x,i)=>(i+1)+'. '+x).join('\n');
+let cat=prompt('Choisis la catégorie en entrant son numéro :\n'+choices,String(CATEGORIES.indexOf(current)+1));
+if(cat===null)return;
+let category=CATEGORIES[Number(cat)-1]||(CATEGORIES.includes(cat)?cat:null);
+if(!category){toast('Catégorie non reconnue. Réessaie.');return}
+let i=prompt('Ingrédients, un par ligne',(r.ingredients||[]).join('\n'));
+if(i===null)return;
+let s=prompt('Étapes, une par ligne',(r.steps||[]).join('\n'));
+if(s===null)return;
+r.name=n.trim()||r.name;
+r.cat=category;
+r.ingredients=i.split('\n').map(x=>x.trim()).filter(Boolean);
+r.steps=s.split('\n').map(x=>x.trim()).filter(Boolean);
+persist();
+detail(id);
+toast('Recette modifiée !')
+}
 function startCooking(id){let r=recipes.find(x=>x.id===id);document.getElementById('cookContent').innerHTML=`<div class="section-head"><h2>Mode cuisine 👩‍🍳</h2></div><div class="panel"><h3>${esc(r.name)} · Ingrédients</h3>${(r.ingredients||[]).map(x=>`<div class="step"><label><input type="checkbox"> ${esc(x)}</label></div>`).join('')}</div><div class="panel"><h3>Les étapes</h3>${(r.steps||[]).map((x,i)=>`<div class="step"><label><input type="checkbox"> Étape ${i+1}</label><div style="margin:7px 0 0 26px">${esc(x)}</div></div>`).join('')||'<p class="muted">Aucune étape renseignée.</p>'}</div>`;show('cook')}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}function escAttr(s){return esc(s)}
 renderRecipes();renderShopping();if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
